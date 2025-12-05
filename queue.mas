@@ -1,0 +1,105 @@
+/ =========================================
+/ Array-based Queue (no wrap, "infinite" mem)
+/ HeadPtr -> front element
+/ TailPtr -> next free slot
+/ =========================================
+
+/ -------- Test Driver --------
+Begin,      Clear
+            Add One             / enqueue 1
+            JnS Enqueue
+            Clear
+            Add Two             / enqueue 2
+            JnS Enqueue
+            Clear
+            Add Three           / enqueue 3
+            JnS Enqueue
+            JnS Size            / expect 3
+            Output
+            JnS Peek            / expect 1
+            Output
+            JnS Dequeue         / expect 1 (removed)
+            Output
+            JnS Size            / expect 2
+            Output
+            Halt
+
+
+/ -------- Subroutines --------
+
+/ Size: AC <- TailPtr - HeadPtr
+/ (number of elements currently in queue)
+Size,      HEX 0
+           / >>> IMPLEMENT THIS SUBROUTINE <<<
+		   Load TailPtr
+		   Subt HeadPtr / AC <- TailPtr - HeadPtr
+		   JumpI Size/ return to caller
+
+
+/ Peek: if empty -> AC=0; else AC <- M[HeadPtr]
+/ (does not modify HeadPtr or TailPtr)
+Peek,       HEX 0
+           / >>> IMPLEMENT THIS SUBROUTINE <<<
+		    Load TailPtr
+			Subt HeadPtr /calculate queue size
+		    SkipCond 400 /if size == 0 -> empty
+			Jump Peek_Not_empty /queue not empty (skipped if empty)
+			Clear /queue empty, return 0
+			JumpI Peek
+			
+Peek_Not_empty,	Load HeadPtr
+			    Store AddrPtr / AddrPtr = HeadPtr
+			    LoadI AddrPtr/ AC <- M[HeadPtr]
+			    JumpI Peek /return to caller
+			
+
+/ Enqueue: AC has value to insert at TailPtr; TailPtr++
+Enqueue,    HEX 0
+            Store TmpVal            / save value to enqueue
+            Load TailPtr
+            Store AddrPtr           / AddrPtr = TailPtr
+            Load TmpVal
+            StoreI AddrPtr          / M[TailPtr] = value
+            Load TailPtr
+            Add One
+            Store TailPtr           / TailPtr++
+            JumpI Enqueue
+
+
+/ Dequeue: if empty -> AC=0; else AC <- M[HeadPtr]; HeadPtr++
+Dequeue,    HEX 0
+           / >>> IMPLEMENT THIS SUBROUTINE <<<
+			Load TailPtr
+			Subt HeadPtr /calculate queue size
+			SkipCond 400 / if size == 0 -> empty
+			Jump Deq_Not_Empty /queue not empty (skipped if empty)
+		    Clear / queue empty, return 0
+			JumpI Dequeue /return to caller
+
+/queue is not empty
+Deq_Not_Empty, Load HeadPtr
+			   Store AddrPtr  /AddrPtr = HeadPtr
+			   LoadI AddrPtr /AC <- M[HeadPtr]
+			   Store TmpVal /Store the tempropray returned value
+			   
+			   Load HeadPtr
+			   Add One / HeadPtr ++
+			   Store HeadPtr
+			   
+			   Load TmpVal /get returned value
+			   JumpI Dequeue /return to caller
+		   
+		   
+
+
+/ -------- Data --------
+QueueBase,  HEX 0400          / start of the queue region
+HeadPtr,    HEX 0400
+TailPtr,    HEX 0400
+
+AddrPtr,    HEX 0000
+TmpVal,     HEX 0000
+
+One,        DEC 1
+Two,        DEC 2
+Three,      DEC 3

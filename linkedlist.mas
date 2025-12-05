@@ -1,0 +1,175 @@
+/ =========================================
+/ Static Linked List
+/ Node layout: [N] = Data, [N+1] = Next (0 if null)
+/ Head holds the address of the first node
+/ =========================================
+
+/ -------- Main Program --------
+Begin,      JnS BuildLL        / create LL
+            JnS Size           / count nodes
+            Output             / expect 6
+            JnS List           / print values in order
+            Halt
+
+
+/ -------- Subroutines --------
+
+/ BuildLL: writes six nodes at noncontiguous addresses
+/ Linked list created: 7 → 3 → 9 → 2 → 8 → 5 → null
+/ Node1 at 0x0100 = 7,  next -> 0x0110
+/ Node2 at 0x0110 = 3,  next -> 0x0120
+/ Node3 at 0x0120 = 9,  next -> 0x0130
+/ Node4 at 0x0130 = 2,  next -> 0x0140
+/ Node5 at 0x0140 = 8,  next -> 0x0150
+/ Node6 at 0x0150 = 5,  next -> 0
+
+BuildLL,    HEX 0
+            / --- Node 1 ---
+            Load Node1Addr
+            Store Addr
+            Load Seven
+            StoreI Addr
+            Load Node1Addr
+            Add One
+            Store Addr
+            Load Node2Addr
+            StoreI Addr
+
+            / --- Node 2 ---
+            Load Node2Addr
+            Store Addr
+            Load Three
+            StoreI Addr
+            Load Node2Addr
+            Add One
+            Store Addr
+            Load Node3Addr
+            StoreI Addr
+
+            / --- Node 3 ---
+            Load Node3Addr
+            Store Addr
+            Load Nine
+            StoreI Addr
+            Load Node3Addr
+            Add One
+            Store Addr
+            Load Node4Addr
+            StoreI Addr
+
+            / --- Node 4 ---
+            Load Node4Addr
+            Store Addr
+            Load Two
+            StoreI Addr
+            Load Node4Addr
+            Add One
+            Store Addr
+            Load Node5Addr
+            StoreI Addr
+
+            / --- Node 5 ---
+            Load Node5Addr
+            Store Addr
+            Load Eight
+            StoreI Addr
+            Load Node5Addr
+            Add One
+            Store Addr
+            Load Node6Addr
+            StoreI Addr
+
+            / --- Node 6 ---
+            Load Node6Addr
+            Store Addr
+            Load Five
+            StoreI Addr
+            Load Node6Addr
+            Add One
+            Store Addr
+            Clear
+            StoreI Addr            / last node -> null
+
+            / Head = Node1
+            Load Node1Addr
+            Store Head
+            JumpI BuildLL
+
+
+/ Size: AC <- number of nodes by following Next pointers
+Size,       HEX 0
+           / >>> IMPLEMENT THIS SUBROUTINE <<<
+		    Clear
+			Store Count /initialize Count to 0
+		    Load Head
+ 		    Store Addr / Start from head node
+
+CountLoop,	Load Addr
+			SkipCond 400 / check if current node is null
+			Jump SizeProcessNode /not null -> process node (skipped if null)
+			Jump SizeDone / null -> the end, done
+			
+SizeProcessNode,	Load Count
+					Add One
+					Store Count /increment node count by 1
+			
+					Load Addr
+					Add One  /get the address of the next pointer
+					Store Ptr
+					LoadI Ptr / read next node address
+					Store Addr/ store new node address
+					Jump CountLoop / continue traversal
+			
+SizeDone,	Load Count / return count in AC
+			JumpI Size/ return to caller
+			
+
+
+/ List: output each node's Data in order
+List,       HEX 0
+           / >>> IMPLEMENT THIS SUBROUTINE <<<
+            Load Head 
+			Store Addr / Start from head node
+			
+
+ListLoop,	Load Addr
+			SkipCond 400 /check if currrent node is null
+			Jump ListProcessNode /not null -> process node (skipped if null)
+			Jump ListDone /null -> end of linked list, done
+			
+
+ListProcessNode,	LoadI Addr /load current node's data
+			 		Output /output value
+			
+					Load Addr
+					Add One  /get the address of next pointer
+					Store Ptr 
+					LoadI Ptr /read the next node address
+					Store Addr/ store new node address
+					Jump ListLoop /continue traversal
+			
+ListDone,	JumpI List / return to caller
+			
+			
+
+
+/ -------- Data and Constants --------
+Head,       HEX 0000               / first node address
+Ptr,        HEX 0000               / traversal pointer
+Addr,       HEX 0000               / temp address holder
+Count,      HEX 0000
+
+Node1Addr,  HEX 0100
+Node2Addr,  HEX 0110
+Node3Addr,  HEX 0120
+Node4Addr,  HEX 0130
+Node5Addr,  HEX 0140
+Node6Addr,  HEX 0150
+
+Seven,      DEC 7
+Three,      DEC 3
+Nine,       DEC 9
+Two,        DEC 2
+Eight,      DEC 8
+Five,       DEC 5
+One,        DEC 1
